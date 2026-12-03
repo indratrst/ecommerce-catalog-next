@@ -3,6 +3,7 @@
 import { CartItem } from "@/types";
 import { ShippingRate } from "@/types/checkout";
 import { ShoppingBag } from "lucide-react";
+import Image from "next/image";
 
 interface OrderSummaryProps {
   items: CartItem[];
@@ -23,9 +24,9 @@ export function OrderSummary({ items, subtotal, shippingRate }: OrderSummaryProp
       <div className="space-y-4 max-h-[40vh] overflow-y-auto mb-6 pr-2 custom-scrollbar">
         {items.map((item) => (
           <div key={item.product.id} className="flex gap-4 items-start">
-            <div className="h-16 w-16 bg-white rounded overflow-hidden shrink-0 border" style={{ borderColor: "var(--surface-border)" }}>
+            <div className="relative h-16 w-16 bg-white rounded overflow-hidden shrink-0 border" style={{ borderColor: "var(--surface-border)" }}>
               {item.product.image ? (
-                <img src={item.product.image} alt={item.product.title} className="h-full w-full object-cover" />
+                <Image src={item.product.image} alt={item.product.title} fill sizes="64px" className="object-cover" />
               ) : (
                 <div className="h-full w-full bg-gray-100" />
               )}

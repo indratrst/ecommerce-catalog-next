@@ -12,6 +12,11 @@ const nextConfig: NextConfig = {
         hostname: "images.unsplash.com",
       },
       {
+        protocol: "https",
+        hostname: "ajzmmottxfwhxoukibgh.supabase.co",
+        pathname: "/storage/v1/object/public/**",
+      },
+      {
         protocol: apiUrl.protocol.slice(0, -1) as "http" | "https",
         hostname: apiUrl.hostname,
         port: apiUrl.port,

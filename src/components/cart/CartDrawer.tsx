@@ -113,7 +113,7 @@ export function CartDrawer() {
                 <li key={item.variant?.id ?? item.product.id} className="flex gap-4 border-b pb-6" style={{ borderColor: "var(--surface-border)" }}>
                   <div className="h-24 w-20 shrink-0 overflow-hidden" style={{ background: "var(--surface)" }}>
                     {item.product.image ? (
-                      <Image
+                      <img
                         src={item.product.image}
                         alt={item.product.title}
                         className="h-full w-full object-cover"

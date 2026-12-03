@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, Loader2 } from "lucide-react";
+import Image from "next/image";
 import { orderApi } from "@/lib/api";
 
 export default function OrdersDetailPage() {
@@ -68,8 +69,22 @@ export default function OrdersDetailPage() {
         <div className="divide-y divide-slate-200 dark:divide-slate-700">
           {(order.items ?? []).map((item) => (
             <div key={item.id} className="flex justify-between gap-4 py-3 text-sm">
-              <span>{item.productVariant?.product?.title ?? "Product"} · {item.productVariant?.size ?? "Variant"}{item.productVariant?.color ? ` / ${item.productVariant.color}` : ""} × {item.quantity}</span>
+                 {item.productVariant?.product?.image && (
+                  <div className="relative mt-2 h-60 w-60  overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-slate-700">
+                    <Image
+                      src={item.productVariant.product.image}
+                      alt={item.productVariant.product.title}
+                      fill
+                      className="object-cover"
+                    />
+                  </div>
+                )}
+              <div>
+                <p className="font-medium text-xl">{item.productVariant?.product?.title ?? "Product"}</p>
+                <p className="text-slate-500 dark:text-slate-400">{item.productVariant?.size ?? "Variant"}{item.productVariant?.color ? ` / ${item.productVariant.color}` : ""} × {item.quantity}</p>
+              </div>
               <span className="font-semibold">IDR {(item.priceAtPurchase * item.quantity).toLocaleString()}</span>
+            
             </div>
           ))}
           {!order.items?.length && <p className="py-3 text-sm text-slate-500">Order item details are not available.</p>}
