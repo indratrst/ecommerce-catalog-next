@@ -14,7 +14,7 @@ export function HomeCategories() {
 
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+      <div className="">
         {categoryImageFallbacks.map((image) => (
           <div
             key={image}

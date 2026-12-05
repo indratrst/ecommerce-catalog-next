@@ -64,7 +64,7 @@ export default function Home() {
             ></div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+          <div className="">
             <HomeCategories />
           </div>
         </div>
