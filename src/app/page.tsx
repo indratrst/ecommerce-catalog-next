@@ -3,109 +3,97 @@ import { ArrowRight } from "lucide-react";
 import { ProductListClient } from "@/components/products/ProductListClient";
 import { HomeCategories } from "@/components/home/HomeCategories";
 
+const marqueeItems = [
+  "✓\u00A0\u00A0 Secure Checkout",
+  "◎\u00A0\u00A0 Worldwide Support",
+  "↶\u00A0\u00A0 Free Return",
+  "✓\u00A0\u00A0 Secure Checkout",
+  "◎\u00A0\u00A0 Worldwide Support",
+];
+
+const marqueeTrack = Array.from({ length: 4 }).flatMap(() => marqueeItems);
+
 export default function Home() {
   return (
-    <div className="flex flex-col min-h-screen">
-      {/* HERO SECTION */}
-      <section className="relative h-[85vh] w-full flex items-center justify-center overflow-hidden">
-        {/* Background Image & Overlay */}
+    <div className="min-h-screen bg-white">
+      <section className="relative h-[100vh] min-h-140 overflow-hidden bg-neutral-900">
         <div
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-transform duration-1000 hover:scale-105"
+          className="absolute inset-0 bg-cover bg-position-[center_35%]"
           style={{
             backgroundImage:
-              "url('https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?q=80&w=2070&auto=format&fit=crop')",
+              "url('https://images.unsplash.com/photo-1552346154-21d32810aba3?q=88&w=2400&auto=format&fit=crop')",
           }}
-        >
-          <div className="absolute inset-0 bg-black/50" />
-        </div>
+        />
+        <div className="absolute inset-0 bg-linear-to-r from-black/70 via-black/20 to-transparent" />
 
-        {/* Hero Content */}
-        <div className="relative z-10 text-center px-4 flex flex-col items-center">
-          <span className="text-white/80 font-bold tracking-[0.3em] uppercase mb-4 text-sm md:text-base">
-            Latest Collection
-          </span>
-          <h1 className="text-5xl md:text-7xl font-black text-white uppercase tracking-tighter mb-6 leading-tight">
-            Elevate Your <br className="hidden md:block" /> Everyday
-          </h1>
-          <p className="text-lg md:text-xl text-gray-200 mb-10 max-w-2xl font-medium">
-            Discover premium streetwear and lifestyle essentials designed for those who appreciate quality and style.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4">
-            <Link
-              href="#new-arrivals"
-              className="bg-white text-black px-10 py-4 font-bold uppercase tracking-widest hover:bg-gray-200 transition-colors flex items-center justify-center gap-2 group"
-            >
-              Shop New Arrivals
-              <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-            </Link>
-            <Link
-              href="#categories"
-              className="bg-transparent border-2 border-white text-white px-10 py-4 font-bold uppercase tracking-widest hover:bg-white/10 transition-colors flex items-center justify-center"
-            >
-              Explore Categories
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* CATEGORIES SECTION */}
-      <section id="categories" className="py-20" style={{ backgroundColor: "var(--background)" }}>
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col items-center mb-12">
-            <h2
-              className="text-3xl font-bold uppercase tracking-widest text-center"
-              style={{ color: "var(--foreground)" }}
-            >
-              Shop by Category
-            </h2>
-            <div
-              className="h-1 w-24 mt-4"
-              style={{ background: "var(--muted)" }}
-            ></div>
-          </div>
-
-          <div className="">
-            <HomeCategories />
-          </div>
-        </div>
-      </section>
-
-      {/* NEW ARRIVALS SECTION */}
-      <section
-        id="new-arrivals"
-        className="py-16 border-t"
-        style={{ borderColor: "var(--surface-border)" }}
-      >
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col items-center mb-10">
-            <h2
-              className="text-3xl font-bold uppercase tracking-widest text-center"
-              style={{ color: "var(--foreground)" }}
-            >
-              New Arrivals
-            </h2>
-            <div
-              className="h-1 w-20 mt-4"
-              style={{ background: "var(--muted)" }}
-            ></div>
-          </div>
-
-          <ProductListClient />
-
-          <div className="mt-16 flex justify-center">
+        <div className="relative z-10 mx-auto flex h-full max-w-375 items-end px-5 pb-14 sm:px-8 md:pb-16 lg:px-12">
+          <div className="max-w-140 text-white">
+            <h1 className="text-[clamp(3.2rem,7vw,7.2rem)] font-black uppercase leading-[0.82] tracking-[-0.075em]">
+              Performance
+              <br />
+              in every step
+            </h1>
+            <p className="mt-7 text-base font-medium text-white/75 md:text-lg">
+              Form, function, and attitude on repeat.
+            </p>
             <Link
               href="/products"
-              className="border-2 px-10 py-3 font-bold uppercase tracking-widest transition-colors duration-300 hover:opacity-70"
-              style={{
-                borderColor: "var(--foreground)",
-                color: "var(--foreground)",
-              }}
+              className="mt-7 inline-flex items-center gap-3 rounded-full bg-white px-7 py-3.5 text-sm font-bold text-black transition-transform duration-300 hover:-translate-y-1"
             >
-              View All Products
+              Shop All
+              <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </div>
       </section>
+
+      
+
+      <div className="overflow-hidden border-y border-black/10 bg-[#c9ef38] py-3 text-[12px] font-bold uppercase tracking-[0.12em]">
+        <div className="marquee flex w-max">
+          {[0, 1].map((half) => (
+            <div
+              key={half}
+              className="flex shrink-0 items-center gap-10 pr-10"
+              aria-hidden={half === 1}
+            >
+              {marqueeTrack.map((item, i) => (
+                <span key={i}>{item}</span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+       <section id="categories" className="border-t border-neutral-200 bg-white py-16 sm:py-20">
+        <div className="mx-auto max-w-375 px-5 sm:px-8 lg:px-12">
+          <div className="mb-9">
+            <p className="mb-2 text-xs font-bold uppercase tracking-[0.24em] text-neutral-500">Explore</p>
+            <h2 className="text-4xl font-black uppercase leading-none tracking-[-0.055em] sm:text-5xl">Shop by category</h2>
+          </div>
+          <HomeCategories />
+        </div>
+      </section>
+
+      <section id="popular" className="bg-white py-16 sm:py-20">
+        <div className="mx-auto max-w-375 px-5 sm:px-8 lg:px-12">
+          <div className="mb-9 flex items-end justify-between">
+            <div>
+              <p className="mb-2 text-xs font-bold uppercase tracking-[0.24em] text-neutral-500">Our edit</p>
+              <h2 className="text-4xl font-black uppercase leading-none tracking-[-0.055em] sm:text-5xl">
+                Most popular
+              </h2>
+              <Link href="/products" className="mt-4 inline-flex items-center gap-2 text-sm font-bold">
+                <span className="text-xl">↳</span> Shop popular
+              </Link>
+            </div>
+          </div>
+          <ProductListClient />
+        </div>
+      </section>
+
+
+     
     </div>
   );
 }

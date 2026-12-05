@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { ShoppingBag, Search, User, X, ArrowRight, Loader2, Truck } from "lucide-react";
+import { ShoppingBag, Search, Menu, X, ArrowRight, Loader2 } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
 import { useState, useRef, useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useProducts } from "@/hooks/useProducts";
 import { useCategories } from "@/hooks/useCategories";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -12,10 +12,11 @@ import { useDebounce } from "@/hooks/useDebounce";
 export function Header() {
   const { cart, setIsCartOpen } = useCart();
   const [isSearchVisible, setIsSearchVisible] = useState(false);
+  const [isMenuVisible, setIsMenuVisible] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const debouncedSearch = useDebounce(searchQuery, 300);
+  const pathname = usePathname();
   const router = useRouter();
-  const searchParams = useSearchParams();
   const inputRef = useRef<HTMLInputElement>(null);
 
   const { data: searchResults, isLoading: isSearching } = useProducts(
@@ -26,14 +27,7 @@ export function Header() {
   const { data: categories } = useCategories();
 
   const itemCount = cart.reduce((total, item) => total + item.quantity, 0);
-
-  // Sync search input with URL params if it changes from outside
-  useEffect(() => {
-    const currentSearch = searchParams.get("search");
-    if (currentSearch) {
-      setSearchQuery(currentSearch);
-    }
-  }, [searchParams]);
+  const isHomePage = pathname === "/";
 
   useEffect(() => {
     if (isSearchVisible && inputRef.current) {
@@ -65,68 +59,93 @@ export function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full border-b transition-all duration-300" style={{ background: "var(--background)", borderColor: "var(--surface-border)" }}>
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="relative flex h-16 items-center justify-between">
-            <div className="flex items-center">
-              <Link href="/" className="flex items-center gap-2 font-bold text-2xl tracking-tighter">
-                <span className="px-2 py-1 uppercase text-lg font-black" style={{ color: "var(--foreground)" }}>Ecommerce</span>
-              </Link>
-
-              <nav className="hidden md:ml-10 md:flex md:space-x-8" style={{ color: "var(--foreground)" }}>
-                <Link href="/#new-arrivals" className="font-medium transition-colors hover:text-foreground" style={{ color: "var(--muted)" }}>
-                  New Arrivals
-                </Link>
-                <Link href="/category/clothing" className="font-medium transition-colors hover:text-foreground" style={{ color: "var(--muted)" }}>
-                  Clothing
-                </Link>
-                <Link href="/category/accessories" className="font-medium transition-colors hover:text-foreground" style={{ color: "var(--muted)" }}>
-                  Accessories
-                </Link>
-                <Link href="/category/special-edition" className="font-medium transition-colors hover:text-foreground" style={{ color: "var(--muted)" }}>
-                  Special Edition
-                </Link>
-                <Link href="/track" className="font-medium transition-colors hover:text-foreground" style={{ color: "var(--muted)" }}>
-                  Track Order
-                </Link>
-              </nav>
+      <div className="relative z-50 bg-[#5d25d4] px-4 py-2 text-center text-xs font-bold text-white">
+        Discounts for new customers until next week!
+      </div>
+      <header
+        className={`z-40 w-full ${
+          isHomePage
+            ? "absolute left-0 right-0 top-8 text-white"
+            : "sticky top-0 border-b border-neutral-200 bg-white text-black"
+        }`}
+      >
+        <div className="mx-auto max-w-375 px-5 sm:px-8 lg:px-12">
+          <div className="relative flex h-20 items-center justify-between">
+            <div className="flex items-center gap-5">
+              <button
+                type="button"
+                className="transition-opacity hover:opacity-70"
+                aria-label={isMenuVisible ? "Close menu" : "Open menu"}
+                aria-expanded={isMenuVisible}
+                onClick={() => setIsMenuVisible((visible) => !visible)}
+              >
+                {isMenuVisible ? (
+                  <X className="h-7 w-7" strokeWidth={1.8} />
+                ) : (
+                  <Menu className="h-7 w-7" strokeWidth={1.8} />
+                )}
+              </button>
             </div>
 
-            <div className="flex items-center space-x-6">
-              <button 
-                style={{ color: "var(--muted)" }}
+            <Link href="/" className="absolute left-1/2 -translate-x-1/2 text-center text-[28px] font-black tracking-[-0.07em]">
+              NIVEST<span className="align-top text-[10px]">®</span>
+            </Link>
+
+            <div className="flex items-center gap-5">
+              <button
                 onClick={() => setIsSearchVisible(true)}
-                className="hover:text-foreground transition-colors"
+                className="transition-opacity hover:opacity-70"
                 aria-label="Open search"
               >
-                <Search className="h-5 w-5" />
-              </button>
-              <Link
-                href="/track"
-                style={{ color: "var(--muted)" }}
-                className="hover:text-foreground transition-colors md:hidden"
-                aria-label="Track order"
-              >
-                <Truck className="h-5 w-5" />
-              </Link>
-              <button style={{ color: "var(--muted)" }} className="hover:text-foreground transition-colors">
-                <User className="h-5 w-5" />
+                <Search className="h-6 w-6" strokeWidth={1.8} />
               </button>
               <button
-                className="relative group flex items-center transition-colors"
-                style={{ color: "var(--foreground)" }}
+                className="relative transition-opacity hover:opacity-70"
                 onClick={() => setIsCartOpen(true)}
+                aria-label="Open cart"
               >
-                <ShoppingBag className="h-5 w-5 mr-1" />
-                <span className="font-medium hidden sm:inline-block">Cart</span>
+                <ShoppingBag className="h-6 w-6" strokeWidth={1.8} />
                 {itemCount > 0 && (
-                  <span className="absolute -top-1.5 -right-5 inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-red-500 rounded-full border-2 border-white dark:border-gray-900">
+                  <span className="absolute -right-2.5 -top-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#c9ef38] text-[10px] font-black text-black">
                     {itemCount}
                   </span>
                 )}
               </button>
             </div>
           </div>
+          {isMenuVisible && (
+            <nav
+              aria-label="Main navigation"
+              className={`absolute inset-x-0 top-full z-40 grid gap-x-8 gap-y-4 border-t px-5 py-6 sm:grid-cols-2 sm:px-8 lg:grid-cols-4 lg:px-12 ${
+                isHomePage
+                  ? "border-white/20 bg-black/90 text-white backdrop-blur-md"
+                  : "border-neutral-200 bg-white text-black shadow-lg"
+              }`}
+            >
+              <Link href="/products" onClick={() => setIsMenuVisible(false)} className="font-bold uppercase tracking-wide">
+                Shop all
+              </Link>
+              <Link href="/#popular" onClick={() => setIsMenuVisible(false)} className="font-bold uppercase tracking-wide">
+                Most popular
+              </Link>
+              <Link href="/#categories" onClick={() => setIsMenuVisible(false)} className="font-bold uppercase tracking-wide">
+                Categories
+              </Link>
+              <Link href="/track" onClick={() => setIsMenuVisible(false)} className="font-bold uppercase tracking-wide">
+                Track order
+              </Link>
+              {categories?.slice(0, 4).map((category) => (
+                <Link
+                  key={category.id ?? category.slug ?? category.name}
+                  href={category.slug ? `/category/${category.slug}` : "/products"}
+                  onClick={() => setIsMenuVisible(false)}
+                  className="text-sm opacity-75 transition-opacity hover:opacity-100"
+                >
+                  {category.name}
+                </Link>
+              ))}
+            </nav>
+          )}
         </div>
       </header>
 
@@ -213,7 +232,7 @@ export function Header() {
                         className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest mt-8 pt-6 border-t"
                         style={{ color: "var(--foreground)", borderColor: "var(--surface-border)" }}
                       >
-                        See all results for "{searchQuery}" <ArrowRight className="h-4 w-4" />
+                        See all results for &quot;{searchQuery}&quot; <ArrowRight className="h-4 w-4" />
                       </Link>
                     )}
                   </div>
@@ -280,5 +299,3 @@ export function Header() {
     </>
   );
 }
-
-

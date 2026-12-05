@@ -17,8 +17,8 @@ const geistMono = Geist_Mono({
 import { StorefrontUI } from "@/components/layout/StorefrontUI";
 
 export const metadata: Metadata = {
-  title: "Wellborn Store Mockup",
-  description: "Ecommerce catalog and cart UI mockup",
+  title: "Nivest — Footwear & Lifestyle",
+  description: "Discover modern footwear and lifestyle essentials at Nivest.",
 };
 
 export default function RootLayout({

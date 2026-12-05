@@ -16,7 +16,7 @@ export function ProductCard({ product }: ProductCardProps) {
 
   return (
     <div className="group flex flex-col justify-between">
-      <div className="relative aspect-3/4 w-full overflow-hidden mb-4 transition-all" style={{ background: "var(--surface)" }}>
+      <div className="relative aspect-[3/4] w-full overflow-hidden mb-4 bg-neutral-100">
         <Link href={`/product/${product.id}`} className="block h-full w-full cursor-pointer">
           {product.image ? (
             <img
@@ -35,17 +35,17 @@ export function ProductCard({ product }: ProductCardProps) {
           <button
             onClick={() => availableVariant && addToCart(product, 1, availableVariant)}
             disabled={!availableVariant}
-            className="bg-black text-white px-6 py-2 w-full font-medium hover:bg-gray-800 transition-colors uppercase text-sm tracking-widest shadow-lg transform translate-y-4 group-hover:translate-y-0 duration-300"
+            className="w-full translate-y-4 bg-white px-5 py-3 text-xs font-black uppercase tracking-[0.12em] text-black shadow-lg transition-all duration-300 hover:bg-[#c9ef38] group-hover:translate-y-0"
           >
             {availableVariant ? "Add To Cart" : "Out of Stock"}
           </button>
         </div>
       </div>
 
-      <div className="flex flex-col items-center text-center space-y-1">
-        <Link href={`/product/${product.id}`} className="hover:underline">
+      <div className="flex flex-col items-start space-y-1">
+        <Link href={`/product/${product.id}`}>
           <h3
-            className="text-sm font-semibold uppercase tracking-wide line-clamp-2"
+            className="text-sm font-black uppercase tracking-[0.02em] line-clamp-2 hover:underline"
             style={{ color: "var(--foreground)" }}
           >
             {product.title}

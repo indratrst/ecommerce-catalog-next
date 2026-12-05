@@ -31,10 +31,10 @@ export function ProductGrid({ products }: { products: Product[] }) {
 
   return (
     <>
-      <div className="mb-8 p-4 shadow-sm transition-colors duration-200">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-4 ">
-          <p className="text-sm uppercase tracking-widest text-slate-600 dark:text-slate-300">
-            Sort Product
+      <div className="mb-8 flex justify-end">
+        <div className="flex items-center gap-3">
+          <p className="hidden text-xs font-bold uppercase tracking-[0.18em] text-neutral-500 sm:block">
+            Sort
           </p>
           <div>
             <label htmlFor="sort" className="sr-only">
@@ -44,7 +44,7 @@ export function ProductGrid({ products }: { products: Product[] }) {
               id="sort"
               value={sortOption}
               onChange={(event) => setSortOption(event.target.value)}
-              className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-900 shadow-sm transition-colors duration-200 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:focus:border-white dark:focus:ring-slate-500"
+              className="border border-neutral-300 bg-white px-4 py-2.5 text-sm font-bold text-black outline-none focus:border-black"
             >
               {sortOptions.map((option) => (
                 <option key={option.value} value={option.value}>
