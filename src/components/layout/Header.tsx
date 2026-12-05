@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ShoppingBag, Search, User, X, ArrowRight, Loader2 } from "lucide-react";
+import { ShoppingBag, Search, User, X, ArrowRight, Loader2, Truck } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
 import { useState, useRef, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -86,6 +86,9 @@ export function Header() {
                 <Link href="/category/special-edition" className="font-medium transition-colors hover:text-foreground" style={{ color: "var(--muted)" }}>
                   Special Edition
                 </Link>
+                <Link href="/track" className="font-medium transition-colors hover:text-foreground" style={{ color: "var(--muted)" }}>
+                  Track Order
+                </Link>
               </nav>
             </div>
 
@@ -98,6 +101,14 @@ export function Header() {
               >
                 <Search className="h-5 w-5" />
               </button>
+              <Link
+                href="/track"
+                style={{ color: "var(--muted)" }}
+                className="hover:text-foreground transition-colors md:hidden"
+                aria-label="Track order"
+              >
+                <Truck className="h-5 w-5" />
+              </Link>
               <button style={{ color: "var(--muted)" }} className="hover:text-foreground transition-colors">
                 <User className="h-5 w-5" />
               </button>

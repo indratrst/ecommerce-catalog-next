@@ -4,6 +4,8 @@ import {
   CreateOrderPayloadSchema,
   Order,
   OrderSchema,
+  OrderTracking,
+  OrderTrackingSchema,
   Product,
   ProductSchema,
   ProductVariant,
@@ -385,4 +387,15 @@ export const orderApi = {
       body: JSON.stringify(payload),
       schema: OrderSchema,
     }),
+
+  track: (payload: { externalId: string; email: string }) => {
+    const query = new URLSearchParams({
+      externalId: payload.externalId.trim(),
+      email: payload.email.trim(),
+    });
+    return apiFetch<OrderTracking>(`/orders/track?${query.toString()}`, {
+      cache: "no-store",
+      schema: OrderTrackingSchema,
+    });
+  },
 };

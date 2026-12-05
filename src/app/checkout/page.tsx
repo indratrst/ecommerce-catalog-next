@@ -17,6 +17,13 @@ export default function CheckoutPage() {
   const [billingData, setBillingData] = useState<Partial<BillingAddress>>({});
   const [shippingRate, setShippingRate] = useState<ShippingRate | null>(null);
   const [deliveryMethod, setDeliveryMethod] = useState<"shipping" | "pickup">("shipping");
+
+  const handleBillingChange = (data: Partial<BillingAddress>) => {
+    setBillingData((prev) => ({ ...prev, ...data }));
+    if (data.areaId || data.city_name || data.province_name || data.district_name) {
+      setShippingRate(null);
+    }
+  };
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [paymentStarted, setPaymentStarted] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -175,7 +182,7 @@ export default function CheckoutPage() {
 
           <CheckoutForm 
             deliveryMethod={deliveryMethod}
-            onChange={(data) => setBillingData(prev => ({ ...prev, ...data }))} 
+            onChange={handleBillingChange} 
           />
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-8 border-t" style={{ borderColor: "var(--surface-border)" }}>

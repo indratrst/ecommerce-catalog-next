@@ -4,65 +4,127 @@ import { useEffect, useState } from "react";
 import { getRajaOngkirProvinces, getRajaOngkirCities, getRajaOngkirDistricts, calculateRates, findMatch } from "@/services/rajaongkir";
 import { ShippingRate, BillingAddress } from "@/types/checkout";
 import { Truck, Loader2 } from "lucide-react";
+import { ORIGIN } from "@/data/address/shipping";
 
 interface ShippingSelectorProps {
   billingData: Partial<BillingAddress>;
-  items: any[];
+  items: { quantity: number }[];
   onSelect: (rate: ShippingRate) => void;
 }
 
+type RateResult = {
+  name: string;
+  code: string;
+  service: string;
+  cost: number;
+  etd: string;
+};
+
+const COURIERS = "jne:sicepat:pos:tiki:jnt";
+
 export function ShippingSelector({ billingData, items, onSelect }: ShippingSelectorProps) {
-  const [rates, setRates] = useState<any[]>([]);
+  const [rates, setRates] = useState<RateResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [selectedRateCode, setSelectedRateCode] = useState<string>("");
-  
-  const COURIERS = "jne:sicepat:pos:tiki:jnt";
+  const [note, setNote] = useState<string>("");
+  const destinationKey = `${billingData.province_name || ""}|${billingData.city_name || ""}|${billingData.district_name || ""}`;
 
   useEffect(() => {
-    if (billingData.province_name && billingData.city_name && billingData.district_name) {
-      const fetchROData = async () => {
-        setLoading(true);
-        try {
-          // 1. Get RO Province ID
-          const roProvinces = await getRajaOngkirProvinces();
-          const roProvince = findMatch(roProvinces, billingData.province_name!, "name");
-          
-          if (roProvince) {
-            // 2. Get RO City ID
-            const roCities = await getRajaOngkirCities(roProvince.id);
-            const roCity = findMatch(roCities, billingData.city_name!, "name");
-            
-            if (roCity) {
-              // 3. Get RO District ID
-              const roDistricts = await getRajaOngkirDistricts(roCity.id);
-              const roDistrict = findMatch(roDistricts, billingData.district_name!, "name");
-              
-              if (roDistrict) {
-                // 4. Calculate Rates using District ID
-                const totalWeight = items.reduce((acc, item) => acc + (item.quantity * 500), 0);
-                const results = await calculateRates(
-                  "151", // Origin: Jakarta Barat (can be changed)
-                  roDistrict.id, 
-                  totalWeight, 
-                  COURIERS,
-                  true // isDistrict
-                );
-                
-                // Komerce structure returns a flat list of couriers/costs
-                setRates(results || []);
-              }
-            }
-          }
-        } catch (error) {
-          console.error("Raja Ongkir Error:", error);
-        }
-        setLoading(false);
-      };
-      fetchROData();
+    if (!billingData.province_name || !billingData.city_name || !billingData.district_name) {
+      return;
     }
-  }, [billingData.province_name, billingData.city_name, billingData.district_name, items]);
+    let cancelled = false;
+    const fetchROData = async () => {
+      setLoading(true);
+      setNote("");
+      setSelectedRateCode("");
+      try {
+        const totalWeight = Math.max(
+          1000,
+          items.reduce((acc, item) => acc + (item.quantity || 1) * 500, 0)
+        );
 
-  const handleSelect = (rate: any) => {
+        const roProvinces = (await getRajaOngkirProvinces()) as Array<Record<string, unknown>>;
+        const roProvince = findMatch(roProvinces, billingData.province_name!, "name") as { id: number } | null;
+
+        let results: RateResult[] = [];
+        if (roProvince) {
+          const roCities = (await getRajaOngkirCities(roProvince.id)) as Array<Record<string, unknown>>;
+          const roCity = findMatch(roCities, billingData.city_name!, "name") as { id: number } | null;
+
+          if (roCity) {
+            const roDistricts = (await getRajaOngkirDistricts(roCity.id)) as Array<Record<string, unknown>>;
+            const roDistrict = findMatch(roDistricts, billingData.district_name!, "name") as { id: number } | null;
+
+            if (roDistrict) {
+              results = (await calculateRates(
+                ORIGIN.districtId,
+                roDistrict.id,
+                totalWeight,
+                COURIERS,
+                true,
+                {
+                  destinationProvinceName: billingData.province_name,
+                  destinationCityName: billingData.city_name,
+                }
+              )) as RateResult[];
+            } else {
+              results = (await calculateRates(
+                ORIGIN.cityId,
+                roCity.id,
+                totalWeight,
+                COURIERS,
+                false,
+                {
+                  destinationProvinceName: billingData.province_name,
+                  destinationCityName: billingData.city_name,
+                }
+              )) as RateResult[];
+              if (!cancelled) setNote("Ongkir dummy dihitung berdasarkan kota (kecamatan tidak ditemukan di data mock).");
+            }
+          } else {
+            results = (await calculateRates(
+              ORIGIN.cityId,
+              0,
+              totalWeight,
+              COURIERS,
+              false,
+              {
+                destinationProvinceName: billingData.province_name,
+                destinationCityName: billingData.city_name,
+              }
+            )) as RateResult[];
+            if (!cancelled) setNote("Ongkir dummy dihitung berdasarkan zona (kota di luar data mock).");
+          }
+        } else {
+          results = (await calculateRates(
+            ORIGIN.cityId,
+            0,
+            totalWeight,
+            COURIERS,
+            false,
+            {
+              destinationProvinceName: billingData.province_name,
+              destinationCityName: billingData.city_name,
+            }
+          )) as RateResult[];
+          if (!cancelled) setNote("Ongkir dummy dihitung berdasarkan zona (luar data mock).");
+        }
+
+        if (!cancelled) setRates(results || []);
+      } catch (error) {
+        console.error("Raja Ongkir Error:", error);
+        if (!cancelled) setRates([]);
+      }
+      if (!cancelled) setLoading(false);
+    };
+    void fetchROData();
+    return () => {
+      cancelled = true;
+    };
+  }, [destinationKey, items, billingData.province_name, billingData.city_name, billingData.district_name]);
+
+  const handleSelect = (rate: RateResult) => {
     const formattedRate: ShippingRate = {
       courier_name: rate.name,
       courier_code: rate.code,
@@ -79,25 +141,34 @@ export function ShippingSelector({ billingData, items, onSelect }: ShippingSelec
     return (
       <div className="p-6 border-2 border-dashed rounded-lg opacity-50 flex flex-col items-center justify-center text-center space-y-2" style={{ borderColor: "var(--surface-border)" }}>
         <Truck className="h-8 w-8 opacity-40" />
-        <p className="text-sm">Please select a district first to see available Raja Ongkir couriers.</p>
+        <p className="text-sm">Pilih kecamatan dulu untuk melihat opsi ongkir.</p>
       </div>
     );
   }
 
+  const visibleRates = destinationKey ? rates : [];
+  const visibleNote = destinationKey ? note : "";
+
   return (
     <div className="space-y-4">
-      <h3 className="text-sm font-bold uppercase tracking-widest flex items-center gap-2">
-        <Truck className="h-4 w-4" /> Shipping Method
-      </h3>
-      
+      <div>
+        <h3 className="text-sm font-bold uppercase tracking-widest flex items-center gap-2">
+          <Truck className="h-4 w-4" /> Shipping Method
+        </h3>
+        <p className="text-[10px] uppercase tracking-wider text-muted-foreground mt-1">
+          Dikirim dari {ORIGIN.label}
+        </p>
+      </div>
+
       {loading ? (
         <div className="flex flex-col items-center py-8">
           <Loader2 className="h-8 w-8 animate-spin opacity-20" />
-          <p className="text-xs mt-2 text-muted-foreground uppercase">Fetching rates from Raja Ongkir Komerce...</p>
+          <p className="text-xs mt-2 text-muted-foreground uppercase">Menghitung ongkir dummy...</p>
         </div>
-      ) : rates.length > 0 ? (
+      ) : visibleRates.length > 0 ? (
         <div className="space-y-3">
-          {rates.map((rate: any, index: number) => {
+          {visibleNote && <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{visibleNote}</p>}
+          {visibleRates.map((rate, index) => {
             const isSelected = selectedRateCode === `${rate.code}-${rate.service}`;
             return (
               <label
@@ -114,12 +185,12 @@ export function ShippingSelector({ billingData, items, onSelect }: ShippingSelec
                   <div>
                     <p className="text-sm font-bold uppercase">{rate.service}</p>
                     <p className={`text-xs ${isSelected ? "text-gray-300" : "text-muted-foreground"}`}>
-                      Estimated: {rate.etd}
+                      Estimasi: {rate.etd}
                     </p>
                   </div>
                 </div>
                 <div className="text-sm font-bold">
-                  Rp {rate.cost.toLocaleString("id-ID")}
+                  Rp {Number(rate.cost).toLocaleString("id-ID")}
                 </div>
               </label>
             );
@@ -127,7 +198,7 @@ export function ShippingSelector({ billingData, items, onSelect }: ShippingSelec
         </div>
       ) : (
         <div className="p-4 border text-center text-sm text-red-500 bg-red-50">
-          No shipping methods available for this location.
+          Tidak ada opsi pengiriman untuk lokasi ini.
         </div>
       )}
     </div>

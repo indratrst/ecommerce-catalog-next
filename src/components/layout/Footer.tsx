@@ -45,6 +45,7 @@ export function Footer() {
             <ul className="flex flex-col gap-4 text-sm opacity-80">
               <li><Link href="#" className="hover:opacity-100 transition-opacity">About Us</Link></li>
               <li><Link href="#" className="hover:opacity-100 transition-opacity">How to Order</Link></li>
+              <li><Link href="/track" className="hover:opacity-100 transition-opacity">Track Order</Link></li>
               <li><Link href="#" className="hover:opacity-100 transition-opacity">Shipping & Returns</Link></li>
               <li><Link href="#" className="hover:opacity-100 transition-opacity">Size Guide</Link></li>
               <li><Link href="#" className="hover:opacity-100 transition-opacity">FAQ</Link></li>

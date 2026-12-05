@@ -22,6 +22,7 @@ Next.js 16 / React 19 storefront and admin dashboard. This repo is the frontend 
 
 - Storefront: browse/filter products, product detail with variants, cart persisted with Zustand, recommendations.
 - Checkout: address form from `data-address`, shipping selector, Midtrans redirect from the backend.
+- Public order tracking at `/track`: look up an order with invoice number + email, then view payment/fulfillment progress, tracking number, delivery details, and items without logging in.
 - Admin (`/login`, `/admin`): products, categories, users, orders. Accounts come from the API; none are seeded here.
 
 ## Scripts

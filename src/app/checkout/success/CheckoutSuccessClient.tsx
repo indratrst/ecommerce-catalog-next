@@ -7,6 +7,7 @@ import {
   CircleX,
   Clock3,
   ShoppingBag,
+  Truck,
 } from "lucide-react";
 import { useEffect } from "react";
 import { useCartStore } from "@/store/useCartStore";
@@ -75,12 +76,21 @@ export default function CheckoutSuccessClient({
       </p>
 
       {orderNumber && (
-        <div className="bg-surface p-4 rounded mb-10 w-full max-w-sm">
+        <div className="bg-surface p-4 rounded mb-6 w-full max-w-sm">
           <p className="text-xs font-bold uppercase text-muted-foreground mb-1">
             Order Number
           </p>
           <p className="text-xl font-mono font-bold">{orderNumber}</p>
         </div>
+      )}
+
+      {orderNumber && (
+        <Link
+          href={`/track?externalId=${encodeURIComponent(orderNumber)}`}
+          className="mb-10 inline-flex w-full max-w-sm items-center justify-center gap-2 border-2 border-black py-4 px-8 text-sm font-bold uppercase tracking-widest transition-all hover:bg-black hover:text-white"
+        >
+          <Truck className="h-4 w-4" /> Track Order
+        </Link>
       )}
 
       <div className="flex flex-col sm:flex-row gap-4 w-full max-w-md">

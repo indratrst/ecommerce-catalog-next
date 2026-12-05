@@ -187,6 +187,42 @@ export const OrderSchema = z.object({
   updatedAt: z.string(),
 });
 
+export const OrderTrackingItemSchema = z.object({
+  name: z.string(),
+  size: z.string().optional(),
+  color: z.string().optional(),
+  quantity: z.number().int(),
+  price: z.number().int(),
+});
+
+export const OrderTrackingSchema = z.object({
+  externalId: z.string(),
+  customerName: z.string(),
+  shippingMethod: z.enum(["SHIPPING", "PICKUP_STORE"]),
+  shippingCourier: z.string().optional(),
+  shippingAddress: z.string().optional(),
+  trackingNumber: z.string().optional(),
+  totalAmount: z.number().int(),
+  paymentStatus: z.enum(["PENDING", "SETTLEMENT", "EXPIRED", "CANCEL", "DENY", "FAILED"]),
+  fulfillmentStatus: z.enum([
+    "NOT_APPLICABLE",
+    "PROCESSING",
+    "READY_TO_PICKUP",
+    "PICKED_UP",
+    "SHIPPED",
+    "DELIVERED",
+  ]),
+  statusLabel: z.string(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  items: z.array(OrderTrackingItemSchema),
+});
+
+export const TrackOrderPayloadSchema = z.object({
+  externalId: z.string().trim().min(1, "Invoice / order number is required"),
+  email: z.string().trim().email("Enter a valid email address"),
+});
+
 // ==========================================
 // Inferred TypeScript Types
 // ==========================================
@@ -234,6 +270,9 @@ export type CartItem = z.infer<typeof CartItemSchema>;
 export type CreateOrderPayload = z.infer<typeof CreateOrderPayloadSchema>;
 export type OrderItem = z.infer<typeof OrderItemSchema>;
 export type Order = z.infer<typeof OrderSchema>;
+export type OrderTrackingItem = z.infer<typeof OrderTrackingItemSchema>;
+export type OrderTracking = z.infer<typeof OrderTrackingSchema>;
+export type TrackOrderPayload = z.infer<typeof TrackOrderPayloadSchema>;
 export type LoginPayload = z.infer<typeof LoginPayloadSchema>;
 export type CreateProductPayload = z.infer<typeof CreateProductPayloadSchema>;
 export type CreateProductVariantPayload = z.infer<
