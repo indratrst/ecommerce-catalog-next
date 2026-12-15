@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { ProductListClient } from "@/components/products/ProductListClient";
-import { HomeCategories } from "@/components/home/HomeCategories";
+import { PopularCategoriesSection } from "@/components/home/PopularCategoriesSection";
 
 const marqueeItems = [
   "✓\u00A0\u00A0 Secure Checkout",
@@ -16,7 +16,7 @@ const marqueeTrack = Array.from({ length: 4 }).flatMap(() => marqueeItems);
 export default function Home() {
   return (
     <div className="min-h-screen bg-white">
-      <section className="relative h-[100vh] min-h-140 overflow-hidden bg-neutral-900">
+      <section className="relative h-[95vh] min-h-140 overflow-hidden bg-neutral-900">
         <div
           className="absolute inset-0 bg-cover bg-position-[center_35%]"
           style={{
@@ -26,9 +26,9 @@ export default function Home() {
         />
         <div className="absolute inset-0 bg-linear-to-r from-black/70 via-black/20 to-transparent" />
 
-        <div className="relative z-10 mx-auto flex h-full max-w-375 items-end px-5 pb-14 sm:px-8 md:pb-16 lg:px-12">
-          <div className="max-w-140 text-white">
-            <h1 className="text-[clamp(3.2rem,7vw,7.2rem)] font-black uppercase leading-[0.82] tracking-[-0.075em]">
+        <div className="relative z-10 mx-auto flex h-full max-w-375 items-end px-5 pb-14 sm:px-8 md:pb-16 lg:px-6">
+          <div className="max-w-120 text-white">
+            <h1 className="text-[clamp(5.2rem,2vw,2.2rem)] font-black uppercase leading-[0.82] tracking-[-0.060em]">
               Performance
               <br />
               in every step
@@ -47,8 +47,6 @@ export default function Home() {
         </div>
       </section>
 
-      
-
       <div className="overflow-hidden border-y border-black/10 bg-[#c9ef38] py-3 text-[12px] font-bold uppercase tracking-[0.12em]">
         <div className="marquee flex w-max">
           {[0, 1].map((half) => (
@@ -65,35 +63,35 @@ export default function Home() {
         </div>
       </div>
 
-       <section id="categories" className="border-t border-neutral-200 bg-white py-16 sm:py-20">
-        <div className="mx-auto max-w-375 px-5 sm:px-8 lg:px-12">
-          <div className="mb-9">
-            <p className="mb-2 text-xs font-bold uppercase tracking-[0.24em] text-neutral-500">Explore</p>
-            <h2 className="text-4xl font-black uppercase leading-none tracking-[-0.055em] sm:text-5xl">Shop by category</h2>
-          </div>
-          <HomeCategories />
-        </div>
-      </section>
+      <PopularCategoriesSection />
 
-      <section id="popular" className="bg-white py-16 sm:py-20">
-        <div className="mx-auto max-w-375 px-5 sm:px-8 lg:px-12">
-          <div className="mb-9 flex items-end justify-between">
+      {/* <section id="categories" className="border-t border-[rgba(14,14,16,0.10)] bg-white">
+        <HomeCategories />
+      </section> */}
+
+      <section id="popular" className="bg-[#F7F5F0] py-16 sm:py-24">
+        <div className="mx-auto  px-5 sm:px-8 lg:px-12">
+          <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <p className="mb-2 text-xs font-bold uppercase tracking-[0.24em] text-neutral-500">Our edit</p>
-              <h2 className="text-4xl font-black uppercase leading-none tracking-[-0.055em] sm:text-5xl">
+              <p className="mb-2 text-xs font-bold uppercase tracking-[0.24em] text-neutral-500">
+                Our edit
+              </p>
+              <h2 className="text-4xl font-black uppercase leading-none tracking-[-0.055em] text-neutral-950 sm:text-5xl">
                 Most popular
               </h2>
-              <Link href="/products" className="mt-4 inline-flex items-center gap-2 text-sm font-bold">
-                <span className="text-xl">↳</span> Shop popular
-              </Link>
             </div>
+
+            <Link
+              href="/products"
+              className="inline-flex items-center gap-2 border-b border-neutral-950 pb-1 text-sm font-bold text-neutral-950 transition-colors hover:border-[#FF4D00] hover:text-[#FF4D00]"
+            >
+              <span className="text-lg leading-none">↳</span> Shop popular
+            </Link>
           </div>
-          <ProductListClient />
+
+          <ProductListClient variant="editorial" limit={4} />
         </div>
       </section>
-
-
-     
     </div>
   );
 }

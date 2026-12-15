@@ -5,6 +5,7 @@ const apiUrl = new URL(
 );
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: ["struck-disclosure-statement-composed.trycloudflare.com"],
   images: {
     unoptimized: process.env.NODE_ENV === "development",
     remotePatterns: [

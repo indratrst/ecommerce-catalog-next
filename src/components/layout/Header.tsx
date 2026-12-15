@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { ShoppingBag, Search, Menu, X, ArrowRight, Loader2 } from "lucide-react";
+import { ShoppingBag, Search, User, X, ArrowRight, Loader2, Truck } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
 import { useState, useRef, useEffect } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useProducts } from "@/hooks/useProducts";
 import { useCategories } from "@/hooks/useCategories";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -12,12 +12,15 @@ import { useDebounce } from "@/hooks/useDebounce";
 export function Header() {
   const { cart, setIsCartOpen } = useCart();
   const [isSearchVisible, setIsSearchVisible] = useState(false);
-  const [isMenuVisible, setIsMenuVisible] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [isScrolled, setIsScrolled] = useState(false);
   const debouncedSearch = useDebounce(searchQuery, 300);
-  const pathname = usePathname();
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const inputRef = useRef<HTMLInputElement>(null);
+  const isHome = pathname === "/";
+  const isTransparent = isHome && !isScrolled;
 
   const { data: searchResults, isLoading: isSearching } = useProducts(
     undefined, 
@@ -27,7 +30,14 @@ export function Header() {
   const { data: categories } = useCategories();
 
   const itemCount = cart.reduce((total, item) => total + item.quantity, 0);
-  const isHomePage = pathname === "/";
+
+  // Sync search input with URL params if it changes from outside
+  useEffect(() => {
+    const currentSearch = searchParams.get("search");
+    if (currentSearch) {
+      setSearchQuery(currentSearch);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     if (isSearchVisible && inputRef.current) {
@@ -45,6 +55,13 @@ export function Header() {
     return () => { document.body.style.overflow = "unset"; };
   }, [isSearchVisible]);
 
+  useEffect(() => {
+    const handleScroll = () => setIsScrolled(window.scrollY > 0);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
@@ -57,54 +74,71 @@ export function Header() {
     cat.name.toLowerCase().includes(searchQuery.toLowerCase())
   ).slice(0, 5);
 
+  const textColor = isTransparent ? "#ffffff" : "var(--foreground)";
+  const mutedColor = isTransparent ? "rgba(255,255,255,0.8)" : "var(--muted)";
+
   return (
     <>
-      <div className="relative z-50 bg-[#5d25d4] px-4 py-2 text-center text-xs font-bold text-white">
-        Discounts for new customers until next week!
-      </div>
       <header
-        className={`z-40 w-full ${
-          isHomePage
-            ? "absolute left-0 right-0 top-8 text-white"
-            : "sticky top-0 border-b border-neutral-200 bg-white text-black"
-        }`}
+        className={`${isTransparent ? "absolute" : "fixed"} top-0 z-40 w-full border-b transition-all duration-300`}
+        style={{
+          background: isTransparent ? "transparent" : "var(--background)",
+          borderColor: isTransparent ? "transparent" : "var(--surface-border)",
+        }}
       >
-        <div className="mx-auto max-w-375 px-5 sm:px-8 lg:px-12">
-          <div className="relative flex h-20 items-center justify-between">
-            <div className="flex items-center gap-5">
-              <button
-                type="button"
-                className="transition-opacity hover:opacity-70"
-                aria-label={isMenuVisible ? "Close menu" : "Open menu"}
-                aria-expanded={isMenuVisible}
-                onClick={() => setIsMenuVisible((visible) => !visible)}
-              >
-                {isMenuVisible ? (
-                  <X className="h-7 w-7" strokeWidth={1.8} />
-                ) : (
-                  <Menu className="h-7 w-7" strokeWidth={1.8} />
-                )}
-              </button>
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="relative flex h-16 items-center justify-between">
+            <div className="flex items-center">
+              <Link href="/" className="flex items-center gap-2 font-bold text-2xl tracking-tighter">
+                <span className="px-2 py-1 uppercase text-lg font-black transition-colors duration-300" style={{ color: textColor }}>Ecommerce</span>
+              </Link>
+
+              <nav className="hidden md:ml-10 md:flex md:space-x-8">
+                <Link href="/#new-arrivals" className="font-medium transition-colors duration-300" style={{ color: mutedColor }}>
+                  New Arrivals
+                </Link>
+                <Link href="/category/clothing" className="font-medium transition-colors duration-300" style={{ color: mutedColor }}>
+                  Clothing
+                </Link>
+                <Link href="/category/accessories" className="font-medium transition-colors duration-300" style={{ color: mutedColor }}>
+                  Accessories
+                </Link>
+                <Link href="/category/special-edition" className="font-medium transition-colors duration-300" style={{ color: mutedColor }}>
+                  Special Edition
+                </Link>
+                <Link href="/track" className="font-medium transition-colors duration-300" style={{ color: mutedColor }}>
+                  Track Order
+                </Link>
+              </nav>
             </div>
 
-            <Link href="/" className="absolute left-1/2 -translate-x-1/2 text-center text-[28px] font-black tracking-[-0.07em]">
-              NIVEST<span className="align-top text-[10px]">®</span>
-            </Link>
-
-            <div className="flex items-center gap-5">
-              <button
+            <div className="flex items-center space-x-6">
+              <button 
+                style={{ color: mutedColor }}
                 onClick={() => setIsSearchVisible(true)}
-                className="transition-opacity hover:opacity-70"
+                className="transition-colors duration-300"
                 aria-label="Open search"
               >
-                <Search className="h-6 w-6" strokeWidth={1.8} />
+                <Search className="h-5 w-5" />
+              </button>
+              <Link
+                href="/track"
+                style={{ color: mutedColor }}
+                className="transition-colors duration-300 md:hidden"
+                aria-label="Track order"
+              >
+                <Truck className="h-5 w-5" />
+              </Link>
+              <button style={{ color: mutedColor }} className="transition-colors duration-300" aria-label="Account">
+                <User className="h-5 w-5" />
               </button>
               <button
-                className="relative transition-opacity hover:opacity-70"
+                className="relative group flex items-center transition-colors duration-300"
+                style={{ color: textColor }}
                 onClick={() => setIsCartOpen(true)}
-                aria-label="Open cart"
               >
-                <ShoppingBag className="h-6 w-6" strokeWidth={1.8} />
+                <ShoppingBag className="h-5 w-5 mr-1" />
+                <span className="font-medium hidden sm:inline-block">Cart</span>
                 {itemCount > 0 && (
                   <span className="absolute -right-2.5 -top-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#c9ef38] text-[10px] font-black text-black">
                     {itemCount}
@@ -113,41 +147,9 @@ export function Header() {
               </button>
             </div>
           </div>
-          {isMenuVisible && (
-            <nav
-              aria-label="Main navigation"
-              className={`absolute inset-x-0 top-full z-40 grid gap-x-8 gap-y-4 border-t px-5 py-6 sm:grid-cols-2 sm:px-8 lg:grid-cols-4 lg:px-12 ${
-                isHomePage
-                  ? "border-white/20 bg-black/90 text-white backdrop-blur-md"
-                  : "border-neutral-200 bg-white text-black shadow-lg"
-              }`}
-            >
-              <Link href="/products" onClick={() => setIsMenuVisible(false)} className="font-bold uppercase tracking-wide">
-                Shop all
-              </Link>
-              <Link href="/#popular" onClick={() => setIsMenuVisible(false)} className="font-bold uppercase tracking-wide">
-                Most popular
-              </Link>
-              <Link href="/#categories" onClick={() => setIsMenuVisible(false)} className="font-bold uppercase tracking-wide">
-                Categories
-              </Link>
-              <Link href="/track" onClick={() => setIsMenuVisible(false)} className="font-bold uppercase tracking-wide">
-                Track order
-              </Link>
-              {categories?.slice(0, 4).map((category) => (
-                <Link
-                  key={category.id ?? category.slug ?? category.name}
-                  href={category.slug ? `/category/${category.slug}` : "/products"}
-                  onClick={() => setIsMenuVisible(false)}
-                  className="text-sm opacity-75 transition-opacity hover:opacity-100"
-                >
-                  {category.name}
-                </Link>
-              ))}
-            </nav>
-          )}
         </div>
       </header>
+      {!isHome && <div className="h-16" aria-hidden="true" />}
 
       {/* SEARCH OVERLAY */}
       <div 
@@ -272,7 +274,7 @@ export function Header() {
                               {product.title}
                             </h4>
                             <p className="text-[10px] uppercase tracking-widest mt-1" style={{ color: "var(--muted)" }}>
-                              {product.category.name}
+                              {product?.category.name}
                             </p>
                             <p className="text-xs font-bold mt-2" style={{ color: "var(--foreground)" }}>
                               Rp {product.price.toLocaleString("id-ID")}
@@ -299,3 +301,5 @@ export function Header() {
     </>
   );
 }
+
+
