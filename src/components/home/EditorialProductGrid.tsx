@@ -82,7 +82,7 @@ export function EditorialProductGrid({ products }: EditorialProductGridProps) {
             </div>
 
             {/* Bottom Content: Price, Title & Expandable Description on Hover */}
-            <div className="relative z-[3] flex flex-col">
+            <div className="relative z-3 flex flex-col">
               {/* Harga & Harga Coret (jika ada originalPrice) */}
               <div className="mb-1.5 flex items-baseline gap-2">
                 <span className="text-sm font-bold tracking-wide text-white">

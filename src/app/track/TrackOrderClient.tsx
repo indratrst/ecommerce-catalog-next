@@ -65,7 +65,7 @@ export default function TrackOrderClient({
           borderColor: "var(--surface-border)",
         }}
       >
-        <div className="container mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <span
               className="flex h-10 w-10 items-center justify-center rounded-full border"
@@ -90,7 +90,7 @@ export default function TrackOrderClient({
         </div>
       </section>
 
-      <section className="container mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+      <section className="container mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
         <form
           onSubmit={handleSubmit}
           className="grid gap-5 border p-5 sm:p-6 md:grid-cols-[1fr_1fr_auto] md:items-end"

@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import { useProducts } from "@/hooks/useProducts";
 import { ProductGrid } from "@/components/ui/ProductGrid";
 import { useSearchParams } from "next/navigation";
@@ -20,7 +21,7 @@ export function ProductListClient({
   categorySlug,
   initialCategory,
   initialSearch,
-  variant = "default",
+  variant = "editorial",
   limit,
 }: ProductListClientProps) {
   const searchParams = useSearchParams();
@@ -29,16 +30,45 @@ export function ProductListClient({
   const activeCategory =
     searchParams.get("category") || categorySlug || initialCategory;
   const activeSearch = searchParams.get("search") || initialSearch;
+  const sortBy = searchParams.get("sort") || "featured";
 
-  const { data: products, isLoading, isError, error } = useProducts(
-    activeCategory || undefined,
-    activeSearch || undefined
-  );
+  const {
+    data: products,
+    isLoading,
+    isError,
+    error,
+  } = useProducts(activeCategory || undefined, activeSearch || undefined);
 
   // Fallback to initialData if query hasn't returned yet (for hydration)
   const rawProducts = products || initialData;
-  const displayProducts =
-    limit && rawProducts ? rawProducts.slice(0, limit) : rawProducts;
+
+  const displayProducts = useMemo(() => {
+    if (!rawProducts) return rawProducts;
+    const list = [...rawProducts];
+
+    switch (sortBy) {
+      case "price_asc":
+        list.sort((a, b) => a.price - b.price);
+        break;
+      case "price_desc":
+        list.sort((a, b) => b.price - a.price);
+        break;
+      case "rating":
+        list.sort((a, b) => b.ratingRate - a.ratingRate);
+        break;
+      case "newest":
+        list.sort(
+          (a, b) =>
+            new Date(b.createdAt || 0).getTime() -
+            new Date(a.createdAt || 0).getTime()
+        );
+        break;
+      default:
+        break;
+    }
+
+    return limit ? list.slice(0, limit) : list;
+  }, [rawProducts, sortBy, limit]);
 
   if (isLoading && !displayProducts) {
     if (variant === "editorial") {
