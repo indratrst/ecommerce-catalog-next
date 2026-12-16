@@ -19,7 +19,7 @@ function formatRupiah(price: number) {
 export function EditorialProductGrid({ products }: EditorialProductGridProps) {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {products.slice(0, 4).map((product, index) => {
+      {products.slice(0).map((product, index) => {
         const indexTag = String(index + 1).padStart(2, "0");
 
         const imageUrl =
@@ -38,7 +38,7 @@ export function EditorialProductGrid({ products }: EditorialProductGridProps) {
             )
           : 0;
 
-        const categoryLabel = product.category?.name || "Featured";
+        // const categoryLabel = product.category?.name || "Featured";
 
         return (
           <Link
@@ -65,9 +65,9 @@ export function EditorialProductGrid({ products }: EditorialProductGridProps) {
             {/* Top Row: Index / Category + Discount / Arrow Badge */}
             <div className="absolute left-5 right-5 top-5 z-[3] flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
-                <span className="rounded-full bg-black/35 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/90 backdrop-blur-md">
+                {/* <span className="rounded-full bg-black/35 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/90 backdrop-blur-md">
                   {indexTag} / {categoryLabel}
-                </span>
+                </span> */}
 
                 {hasDiscount && (
                   <span className="rounded-full bg-[#ff2200] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
@@ -107,7 +107,7 @@ export function EditorialProductGrid({ products }: EditorialProductGridProps) {
                     {product.description}
                   </p>
 
-                  <div className="mt-3 flex items-center justify-between">
+                  {/* <div className="mt-3 flex items-center justify-between">
                     <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.14em] text-white">
                       Lihat Detail
                       <ArrowUpRight className="h-3.5 w-3.5" />
@@ -119,7 +119,7 @@ export function EditorialProductGrid({ products }: EditorialProductGridProps) {
                         {product.ratingRate.toFixed(1)} ({product.ratingCount})
                       </span>
                     )}
-                  </div>
+                  </div> */}
                 </div>
               </div>
             </div>

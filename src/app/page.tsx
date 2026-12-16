@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { ProductListClient } from "@/components/products/ProductListClient";
 import { PopularCategoriesSection } from "@/components/home/PopularCategoriesSection";
+import InteractiveClothingRack from "@/components/home/InteractiveClothingRack";
 
 const marqueeItems = [
   "✓\u00A0\u00A0 Secure Checkout",
@@ -67,6 +68,10 @@ export default function Home() {
 
       {/* <section id="categories" className="border-t border-[rgba(14,14,16,0.10)] bg-white">
         <HomeCategories />
+      </section> */}
+
+      {/* <section>
+        <InteractiveClothingRack />
       </section> */}
 
       <section id="popular" className="bg-[#F7F5F0] py-16 sm:py-24">

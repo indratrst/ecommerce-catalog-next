@@ -51,8 +51,8 @@ export function HomeCategories() {
   const visibleCategories = categories.slice(0, 5);
 
   return (
-    <div className="relative w-full min-w-0 overflow-hidden rounded-[24px] bg-[#F3F2EE] p-[11px]">
-      <div className="flex w-full min-w-0 flex-col items-stretch gap-[12px] lg:h-[540px] lg:flex-row">
+    <div className="relative w-full min-w-0 overflow-hidden rounded-[24px] bg-[#F3F2EE] p-[10px]">
+      <div className="flex w-full min-w-0 flex-col items-stretch gap-[11px] lg:h-[540px] lg:flex-row">
         {visibleCategories.map((category, index) => {
           const isActive = activeIndex === index;
           const indexLabel = String(index + 1).padStart(2, "0");
